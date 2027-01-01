@@ -1,13 +1,20 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f7fb; color: #1e293b; }
 .wrap { max-width: 1020px; margin: 0 auto; padding: 20px; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 h1 { margin: 0; font-size: 22px; }
 h2 { margin: 0 0 12px; font-size: 16px; }
 .sub { margin: 4px 0 0; color: #64748b; font-size: 13px; }
 .actions { display: flex; gap: 8px; }
+.notice { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
+.notice.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.prereq-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; background: #dbeafe; color: #1d4ed8; }
+.prereq-tag.ok { background: #dcfce7; color: #166534; }
+.prereq-tag.err { background: #fee2e2; color: #991b1b; }
 .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .stat { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.stat.clickable { cursor: pointer; border: 1px solid transparent; transition: border-color .15s, transform .1s; }
+.stat.clickable:hover { border-color: #10b981; transform: translateY(-1px); }
 .stat .label { display: block; font-size: 12px; color: #64748b; margin-bottom: 6px; }
 .stat strong { font-size: 17px; color: #0f172a; }
 .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }

@@ -11,22 +11,22 @@ build_plugin() {
   local NAME="$2"
   local DESC="$3"
   local TITLE="$4"
-  local VERSION="1.0.0"
+  local VERSION="1.1.0"
   local PDIR="$ROOT/plugins/$ID"
   local STAGE="$DIST/stage-$ID"
 
-  echo "===> Building $ID ($VERSION) for linux/arm64..."
+  echo "===> Building $ID ($VERSION) with pure C (zig cc aarch64-linux-musl static)..."
   rm -rf "$STAGE"
   mkdir -p "$STAGE/bin" "$STAGE/assets"
 
-  (cd "$ROOT" && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o "$STAGE/bin/$ID" "./plugins/$ID/cmd")
+  zig cc -target aarch64-linux-musl -Os -s -static -Wl,--gc-sections -pthread \
+    "$PDIR/src/main.c" -o "$STAGE/bin/$ID"
+  ls -lh "$STAGE/bin/$ID"
   cp -a "$PDIR/assets/." "$STAGE/assets/"
 
-  # Compress binary with BusyBox-safe xz parameters (crc32 + 2MiB dict)
   xz -7 --lzma2=dict=2MiB --check=crc32 -f "$STAGE/bin/$ID"
   xz -t "$STAGE/bin/$ID.xz"
 
-  # Generate manifest.json with exact file SHA256 map
   python3 - "$STAGE" "$ID" "$NAME" "$VERSION" "$DESC" "$TITLE" <<'PYEOF'
 import sys, os, json, hashlib
 
@@ -46,7 +46,7 @@ manifest = {
     "id": pid,
     "name": name,
     "version": ver,
-    "revision": 1,
+    "revision": 2,
     "min_host_version": "2.2.0",
     "description": desc,
     "icon": "assets/icon.svg",
@@ -65,7 +65,7 @@ manifest = {
     },
     "files": dict(sorted(files.items())),
     "restart": "on_failure",
-    "memory_mb": 24,
+    "memory_mb": 4,
     "cpu_affinity": "non_cpu0",
     "web_ui": {
         "auto_port": True,
@@ -90,14 +90,14 @@ PYEOF
 build_plugin \
   "static-ip-guard" \
   "自动固定 IP 管理" \
-  "自动巡检新接入局域网设备并写入中兴原厂 DHCP 静态绑定表，支持在线设备一键固定、手动绑定与租约调整。" \
+  "纯 C 超轻量版（<500KB 内存）：自动巡检新接入设备并写入中兴原厂 DHCP 静态绑定表，支持一键同步、手动绑定与租约调整。" \
   "固定 IP 管理"
 
 build_plugin \
   "pppoe-redial" \
   "PPPoE 定时重拨换 IP" \
-  "支持一键安全重拨换 IP、每日固定时间或间隔小时自动定时重拨，实时展示 PPPoE/出口 IP 与历史记录。" \
+  "纯 C 超轻量版（<500KB 内存）：支持一键安全重拨换 IP、每日/间隔小时定时重拨与出口 IP 探测（前提：光猫桥接且路由器 PPPoE 拨号）。" \
   "重拨换 IP"
 
 (cd "$DIST" && shasum -a 256 *.rpkg > SHA256SUMS.txt && cat SHA256SUMS.txt)
-echo "=== ALL PLUGINS BUILT ==="
+echo "=== ALL PURE-C PLUGINS BUILT ==="

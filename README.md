@@ -1,29 +1,36 @@
-# ZTEPlus 原生插件合集 (`rpkg-v1`)
+# ZTEPlus 原生超轻量插件合集 (`rpkg-v1` · 纯 C)
 
-面向 **ZTEPlus**（中兴原厂固件无损增强面板）的两个轻量级 Go 原生插件，编译为静态 ARM64 单文件，零脚本依赖、低内存占用（约 5~6 MB），自带现代 Web 控制面板并自动挂载到 ZTEPlus 左侧菜单。
+面向 **ZTEPlus**（中兴原厂固件无损增强面板）的两个**纯 C（静态 musl libc）超轻量原生插件**，零 GC、零脚本依赖：
+* 单个 `.rpkg` 安装包仅 **~60 KB**
+* 运行时内存占用仅 **~130~150 KB（0.13 MB）**，完美适配 256MB 内存的 BE3600 Pro 等紧凑型路由器
+* 自带现代 Web 控制面板并自动挂载到 ZTEPlus 左侧菜单
 
 ## 插件列表
 
-### 1. `static-ip-guard` — 自动固定 IP 管理
+### 1. `static-ip-guard` — 自动固定 IP 管理（~128 KB 内存）
 * **自动巡检绑定**：后台定时扫描中兴 `DHCPSHostInfo`，自动把新接入的设备 MAC ↔ IP 写入中兴原厂 `DHCP4sStaticAddr` 静态绑定表并持久化保存。
 * **可视化管理**：实时查看在线设备与已固定列表，支持一键同步全部设备、手动添加/解绑，支持调整巡检间隔、最大绑定上限与 DHCP 默认租约时间。
-* **适用架构**：Linux ARM64（如中兴巡天 BE3600 Pro / BE5100 / BE7200 等）。
 
-### 2. `pppoe-redial` — PPPoE 一键重拨与定时换 IP
-* **一键安全重拨**：点击按钮触发 `pppd` 干净重拨，支持自定义等待秒数，实时对比前后 PPPoE IP 与外网出口 IP。
-* **定时自动换 IP**：支持**每天固定时间**（如 `04:00`）或**每隔 N 小时**自动重拨换 IP。
-* **历史记录**：持久化保存最近 30 次重拨换 IP 记录，随时可查可清。
+### 2. `pppoe-redial` — PPPoE 一键重拨与定时换 IP（~144 KB 内存）
+* **使用前提条件（重要！）**：
+  1. **光猫必须已改为桥接模式（Bridge）**，且**当前中兴路由器必须通过 PPPoE 宽带拨号上网**（系统存在 `ppp0` 接口 / `pppd` 进程）。若光猫仍为路由模式、路由器仅用 DHCP 上网，本插件无法触发宽带重拨，页面会自动检测并提示。
+  2. 触发重拨期间全屋会短暂断网约 **5~10 秒**，定时重拨建议设置在凌晨（如 `04:00`）。
+  3. 若运营商分配的是大内网 NAT 地址，秒重拨有时会复用原 IP，可适当调大等待秒数。
+* **核心功能**：
+  * 打开页面自动探测并展示当前 `ppp0` IP 与外网出口 IP（点击出口 IP 卡片可随时刷新）；
+  * 支持一键安全重拨换 IP、每天固定时间（如 `04:00`）或每隔 N 小时自动定时重拨；
+  * 持久化保存最近 25 次换 IP 历史记录。
 
 ## 安装方式
 
-1. 前往本仓库 [Releases](https://github.com/zhaoboy9692/zteplus-plugins/releases) 下载对应插件的 `.rpkg` 安装包：
-   * `static-ip-guard-1.0.0-arm64.rpkg`
-   * `pppoe-redial-1.0.0-arm64.rpkg`
+1. 前往本仓库 [Releases](https://github.com/zhaoboy9692/zteplus-plugins/releases) 下载最新版 `.rpkg` 安装包：
+   * `static-ip-guard-1.1.0-arm64.rpkg`（~60 KB）
+   * `pppoe-redial-1.1.0-arm64.rpkg`（~61 KB）
 2. 打开中兴路由器 **ZTEPlus 面板**（默认 `http://192.168.5.1:9099`）→ **插件管理** → 选择本地 `.rpkg` 包上传安装即可（需确保插件配置允许未签名本地包）。
 
 ## 从源码编译打包
 
-依赖：Go 1.22+、`xz`、`python3`、`tar`。
+依赖：`zig`（用于 `aarch64-linux-musl` 交叉编译）、`xz`、`python3`、`tar`。
 
 ```bash
 ./scripts/build.sh

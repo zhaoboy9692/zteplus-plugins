@@ -11,7 +11,7 @@
     <header class="top">
       <div>
         <h1>PPPoE 重拨换 IP</h1>
-        <p class="sub">一键快速重新拨号换取新 IP，支持每日定时或间隔小时自动重拨</p>
+        <p class="sub">纯 C 超轻量版（&lt;1MB 内存）· 一键重拨换 IP，支持每日定时或间隔小时自动重拨</p>
       </div>
       <div class="actions">
         <button id="btnRedial" class="btn primary">⚡ 立即重拨换 IP</button>
@@ -19,9 +19,20 @@
       </div>
     </header>
 
+    <section id="prereqBox" class="notice">
+      <strong>使用前提条件：</strong>
+      ① 光猫必须已改为<strong>桥接模式（Bridge）</strong>，且本中兴路由器使用 <strong>PPPoE 宽带拨号</strong>上网（存在 <code>ppp0</code> 接口）；
+      ② 重拨期间会短暂断网约 5~10 秒；
+      ③ 若运营商为大内网 NAT，秒重拨可能复用原 IP，可适当调大等待秒数。
+      <span id="prereqStatus" class="prereq-tag">检测中...</span>
+    </section>
+
     <section class="grid-stats">
       <div class="stat"><span class="label">当前 PPPoE IP (ppp0)</span><strong id="stPPP">-</strong></div>
-      <div class="stat"><span class="label">外网出口 IP</span><strong id="stPub">点击刷新查看</strong></div>
+      <div class="stat clickable" id="cardPub" title="点击立刻探测当前外网出口 IP">
+        <span class="label">外网出口 IP（点此刷新 ↻）</span>
+        <strong id="stPub">查询中...</strong>
+      </div>
       <div class="stat"><span class="label">定时重拨状态</span><strong id="stSched">-</strong></div>
       <div class="stat"><span class="label">路由器当前时间</span><strong id="stNow">-</strong></div>
     </section>

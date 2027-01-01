@@ -24,15 +24,30 @@ function toggleModeUI() {
 }
 
 async function load(probe = false) {
+  if (probe) $("stPub").textContent = "查询中...";
   try {
     const d = await api("api/status" + (probe ? "?probe=1" : ""));
     const c = d.config || {};
-    $("stPPP").textContent = d.ppp_ip || "未拨号";
-    if (probe || d.public_ip) $("stPub").textContent = d.public_ip || "探测失败";
+    $("stPPP").textContent = d.ppp_ip || "未检测到 ppp0";
+    if (probe) $("stPub").textContent = d.public_ip || "探测失败（点此重试）";
     $("stNow").textContent = (d.router_now || "").slice(11) || "-";
     $("stSched").textContent = c.schedule_enabled
       ? (c.schedule_mode === "daily" ? `每天 ${c.daily_time}` : `每 ${c.interval_hours} 小时`)
       : "已关闭";
+
+    const box = $("prereqBox");
+    const tag = $("prereqStatus");
+    if (d.pppoe_ready) {
+      box.classList.remove("warn");
+      tag.className = "prereq-tag ok";
+      tag.textContent = "✓ 当前已满足 PPPoE 条件";
+      $("btnRedial").disabled = !!d.redialing;
+    } else {
+      box.classList.add("warn");
+      tag.className = "prereq-tag err";
+      tag.textContent = "✗ 未检测到 PPPoE 拨号（请先改光猫桥接）";
+      $("btnRedial").disabled = true;
+    }
 
     $("cfgEnabled").checked = !!c.schedule_enabled;
     $("cfgMode").value = c.schedule_mode || "daily";
@@ -59,6 +74,7 @@ async function load(probe = false) {
 
 $("cfgMode").onchange = toggleModeUI;
 $("btnProbe").onclick = () => load(true);
+$("cardPub").onclick = () => load(true);
 
 $("btnSave").onclick = async () => {
   try {
@@ -82,7 +98,7 @@ $("btnRedial").onclick = async () => {
   try {
     const r = await api("api/redial", { wait_seconds: parseInt($("cfgWait").value, 10) || 5 });
     toast(r.record.message);
-    load(false);
+    load(true);
   } catch (e) { toast(e.message); }
   $("btnRedial").disabled = false;
   $("btnRedial").textContent = "⚡ 立即重拨换 IP";
@@ -96,4 +112,5 @@ $("btnClear").onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 
-load(false);
+// 首次打开先快速渲染基础信息，再自动查一次外网出口 IP
+load(false).then(() => load(true));
