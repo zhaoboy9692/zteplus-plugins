@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自动固定 IP 管理</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>自动固定 IP 管理</h1>
+        <p class="sub">自动巡检新接入设备并写入中兴原厂 DHCP 静态绑定表，告别局域网 IP 漂移</p>
+      </div>
+      <div class="actions">
+        <button id="btnSync" class="btn primary">立即同步全部在线设备</button>
+        <button id="btnRefresh" class="btn">刷新</button>
+      </div>
+    </header>
+
+    <section class="grid-stats">
+      <div class="stat"><span class="label">已固定设备</span><strong id="stBound">-</strong></div>
+      <div class="stat"><span class="label">当前在线设备</span><strong id="stOnline">-</strong></div>
+      <div class="stat"><span class="label">自动巡检</span><strong id="stAuto">-</strong></div>
+      <div class="stat"><span class="label">上次同步</span><strong id="stLast">-</strong></div>
+    </section>
+
+    <section class="card">
+      <h2>自动绑定策略</h2>
+      <div class="form-row">
+        <label class="switch-label"><input type="checkbox" id="cfgAuto" /> 启用新设备自动固定 IP</label>
+        <label>巡检间隔 (秒)<input type="number" id="cfgInterval" min="15" max="86400" value="180" /></label>
+        <label>最大自动绑定数<input type="number" id="cfgMax" min="1" max="120" value="100" /></label>
+        <label>DHCP 租约 (秒)<input type="number" id="cfgLease" min="3600" max="2592000" value="604800" /></label>
+        <button id="btnSaveCfg" class="btn primary">保存策略</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>手动添加静态绑定</h2>
+      <div class="form-row">
+        <label>设备备注<input type="text" id="addAlias" placeholder="如 MyMac" /></label>
+        <label>MAC 地址<input type="text" id="addMac" placeholder="aa:bb:cc:dd:ee:ff" /></label>
+        <label>固定 IP<input type="text" id="addIp" placeholder="192.168.5.10" /></label>
+        <button id="btnAdd" class="btn primary">添加绑定</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>当前在线设备</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>设备名</th><th>IP 地址</th><th>MAC 地址</th><th>接口</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="tbOnline"><tr><td colspan="6" class="muted">加载中...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>已保存的静态 IP 绑定</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>备注名</th><th>固定 IP</th><th>MAC 地址</th><th>操作</th></tr></thead>
+          <tbody id="tbBound"><tr><td colspan="5" class="muted">加载中...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

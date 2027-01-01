@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPPoE 一键重拨与定时换 IP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>PPPoE 重拨换 IP</h1>
+        <p class="sub">一键快速重新拨号换取新 IP，支持每日定时或间隔小时自动重拨</p>
+      </div>
+      <div class="actions">
+        <button id="btnRedial" class="btn primary">⚡ 立即重拨换 IP</button>
+        <button id="btnProbe" class="btn">刷新 & 查出口 IP</button>
+      </div>
+    </header>
+
+    <section class="grid-stats">
+      <div class="stat"><span class="label">当前 PPPoE IP (ppp0)</span><strong id="stPPP">-</strong></div>
+      <div class="stat"><span class="label">外网出口 IP</span><strong id="stPub">点击刷新查看</strong></div>
+      <div class="stat"><span class="label">定时重拨状态</span><strong id="stSched">-</strong></div>
+      <div class="stat"><span class="label">路由器当前时间</span><strong id="stNow">-</strong></div>
+    </section>
+
+    <section class="card">
+      <h2>定时重拨与参数设置</h2>
+      <div class="form-row">
+        <label class="switch-label"><input type="checkbox" id="cfgEnabled" /> 启用定时重拨换 IP</label>
+        <label>定时模式
+          <select id="cfgMode">
+            <option value="daily">每天固定时间</option>
+            <option value="interval">每隔 N 小时</option>
+          </select>
+        </label>
+        <label id="wrapDaily">每天时间<input type="time" id="cfgDaily" value="04:00" /></label>
+        <label id="wrapInterval" style="display:none">间隔小时<input type="number" id="cfgInterval" min="1" max="168" value="12" /></label>
+        <label>重拨等待 (秒)<input type="number" id="cfgWait" min="3" max="60" value="5" /></label>
+        <label class="switch-label"><input type="checkbox" id="cfgProbe" checked /> 重拨后自动查出口 IP</label>
+        <button id="btnSave" class="btn primary">保存设置</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>换 IP 历史记录</h2>
+        <button id="btnClear" class="btn sm">清空记录</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>时间</th><th>触发方式</th><th>原 PPP IP</th><th>新 PPP IP</th><th>新出口 IP</th><th>结果</th></tr></thead>
+          <tbody id="tbHist"><tr><td colspan="6" class="muted">暂无重拨记录</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
