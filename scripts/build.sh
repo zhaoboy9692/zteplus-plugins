@@ -11,7 +11,7 @@ build_plugin() {
   local NAME="$2"
   local DESC="$3"
   local TITLE="$4"
-  local VERSION="1.1.0"
+  local VERSION="1.1.1"
   local PDIR="$ROOT/plugins/$ID"
   local STAGE="$DIST/stage-$ID"
 
@@ -90,13 +90,13 @@ PYEOF
 build_plugin \
   "static-ip-guard" \
   "自动固定 IP 管理" \
-  "纯 C 超轻量版（<500KB 内存）：自动巡检新接入设备并写入中兴原厂 DHCP 静态绑定表，支持一键同步、手动绑定与租约调整。" \
+  "自动巡检新接入局域网设备并写入中兴原厂 DHCP 静态绑定表，支持一键同步、手动绑定与租约调整。" \
   "固定 IP 管理"
 
 build_plugin \
   "pppoe-redial" \
   "PPPoE 定时重拨换 IP" \
-  "纯 C 超轻量版（<500KB 内存）：支持一键安全重拨换 IP、每日/间隔小时定时重拨与出口 IP 探测（前提：光猫桥接且路由器 PPPoE 拨号）。" \
+  "支持一键安全重拨换 IP、每日/间隔小时定时重拨与出口 IP 探测（前提：光猫桥接且路由器 PPPoE 拨号）。" \
   "重拨换 IP"
 
 (cd "$DIST" && shasum -a 256 *.rpkg > SHA256SUMS.txt && cat SHA256SUMS.txt)

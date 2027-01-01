@@ -1,10 +1,27 @@
 const $ = (id) => document.getElementById(id);
 
+let toastTimer;
 function toast(msg) {
   const el = $("toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 3000);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+async function withBtnLoading(btn, loadingText, fn) {
+  if (!btn) return fn();
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.classList.add("loading");
+  if (loadingText) btn.textContent = loadingText;
+  try {
+    return await fn();
+  } finally {
+    btn.classList.remove("loading");
+    btn.textContent = orig;
+    btn.disabled = false;
+  }
 }
 
 async function api(path, body) {
@@ -24,7 +41,10 @@ function toggleModeUI() {
 }
 
 async function load(probe = false) {
-  if (probe) $("stPub").textContent = "查询中...";
+  if (probe) {
+    $("stPub").textContent = "查询中...";
+    $("cardPub").classList.add("pulsing");
+  }
   try {
     const d = await api("api/status" + (probe ? "?probe=1" : ""));
     const c = d.config || {};
@@ -41,7 +61,7 @@ async function load(probe = false) {
       box.classList.remove("warn");
       tag.className = "prereq-tag ok";
       tag.textContent = "✓ 当前已满足 PPPoE 条件";
-      $("btnRedial").disabled = !!d.redialing;
+      if (!$("btnRedial").classList.contains("loading")) $("btnRedial").disabled = !!d.redialing;
     } else {
       box.classList.add("warn");
       tag.className = "prereq-tag err";
@@ -69,14 +89,24 @@ async function load(probe = false) {
       </tr>`).join("") : '<tr><td colspan="6" class="muted">暂无重拨记录</td></tr>';
   } catch (e) {
     toast("加载失败: " + e.message);
+  } finally {
+    if (probe) $("cardPub").classList.remove("pulsing");
   }
 }
 
 $("cfgMode").onchange = toggleModeUI;
-$("btnProbe").onclick = () => load(true);
-$("cardPub").onclick = () => load(true);
 
-$("btnSave").onclick = async () => {
+$("btnProbe").onclick = () => withBtnLoading($("btnProbe"), "探测中...", async () => {
+  await load(true);
+  toast("已刷新状态与外网出口 IP");
+});
+
+$("cardPub").onclick = async () => {
+  await load(true);
+  toast("外网出口 IP 已刷新");
+};
+
+$("btnSave").onclick = () => withBtnLoading($("btnSave"), "保存中...", async () => {
   try {
     await api("api/config", {
       schedule_enabled: $("cfgEnabled").checked,
@@ -87,30 +117,27 @@ $("btnSave").onclick = async () => {
       probe_public_ip: $("cfgProbe").checked,
     });
     toast("定时策略已保存");
-    load(false);
+    await load(false);
   } catch (e) { toast(e.message); }
-};
+});
 
-$("btnRedial").onclick = async () => {
+$("btnRedial").onclick = () => {
   if (!confirm("重拨会导致断网约 5~10 秒，确定立即重拨换 IP 吗？")) return;
-  $("btnRedial").disabled = true;
-  $("btnRedial").textContent = "正在重拨中...";
-  try {
-    const r = await api("api/redial", { wait_seconds: parseInt($("cfgWait").value, 10) || 5 });
-    toast(r.record.message);
-    load(true);
-  } catch (e) { toast(e.message); }
-  $("btnRedial").disabled = false;
-  $("btnRedial").textContent = "⚡ 立即重拨换 IP";
+  return withBtnLoading($("btnRedial"), "正在重拨中...", async () => {
+    try {
+      const r = await api("api/redial", { wait_seconds: parseInt($("cfgWait").value, 10) || 5 });
+      toast(r.record.message);
+      await load(true);
+    } catch (e) { toast(e.message); }
+  });
 };
 
-$("btnClear").onclick = async () => {
+$("btnClear").onclick = () => withBtnLoading($("btnClear"), "清空中...", async () => {
   try {
     await api("api/clear-history", {});
     toast("记录已清空");
-    load(false);
+    await load(false);
   } catch (e) { toast(e.message); }
-};
+});
 
-// 首次打开先快速渲染基础信息，再自动查一次外网出口 IP
 load(false).then(() => load(true));
